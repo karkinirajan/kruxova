@@ -25,6 +25,8 @@ from django.contrib import admin
 from django.urls import path, re_path
 from django.conf.urls import include
 
+from core import health
+
 # *****************************************
 # IMPORTs shared
 # *****************************************
@@ -65,6 +67,9 @@ schema_view = get_schema_view(
 )
 
 urlpatterns = [
+    # HEALTH & READINESS PROBES
+    path("healthz", health.healthz, name="healthz"),
+    path("readyz", health.readyz, name="readyz"),
     # REGISTER DRF_YASG schema doc
     path("", schema_view.with_ui("swagger", cache_timeout=0), name="schema-swagger-ui"),
     path(
@@ -85,6 +90,7 @@ urlpatterns = [
     # REGISTER ADMIN
     path("youWouldNEVERHAVEguessedThiswasTHEadminurl/", admin.site.urls),
     # REGISTER APPs/APIs
+    path("api/analytics/", include("apps.main.analytics_urls")),
     path("api/", include("apps.main.urls")),
     path("api/caches/", include("apps.data_caches.urls")),
     path("api/legacy/", include("apps.legacy.urls")),

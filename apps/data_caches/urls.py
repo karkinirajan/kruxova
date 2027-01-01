@@ -1,6 +1,11 @@
 from django.urls import path
 
-from apps.data_caches.api_routes import route_update_all_caches, route_status, route_caches
+from apps.data_caches.api_routes import (
+    route_cache_file,
+    route_caches,
+    route_status,
+    route_update_all_caches,
+)
 
 urlpatterns = [
     # ==================================================
@@ -12,4 +17,9 @@ urlpatterns = [
     # GET CACHES ROUTES
     # ==================================================
     path("data/caches/", route_caches.route, name="app_datacache_api_route_caches.route"),
+    path(
+        "file/<str:cache_name>/",
+        route_cache_file.route,
+        name="app_datacache_api_route_file",
+    ),
 ]

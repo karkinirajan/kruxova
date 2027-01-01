@@ -340,3 +340,16 @@ pip-selfcheck.json
 .pytest_cache
 .ruff_cache
 .DS_Store
+
+### frontend / runtime ###
+node_modules/
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/next-env.d.ts
+*.tsbuildinfo
+coverage/
+celerybeat-schedule*
+media/*.json
+staticfiles/
+db.sqlite3

@@ -25,4 +25,20 @@ Resolved in `uv.lock` on 2026-10-30. "Previous" is the old `requirements.txt`.
 
 Dev: pytest 9.2.0, pytest-django 4.14.0, ruff 0.17.3.
 
+## Frontend & Container Stack (Added in Production Overhaul)
+
+| Component | Version | Note |
+|---|---|---|
+| Next.js | 16.5.3 (Turbopack, standalone) | Same-origin `/api/*` BFF proxy with `skipTrailingSlashRedirect` |
+| React | 19 | Strict client async effects, in-memory DRF token context |
+| Tailwind CSS | 4.x | `@theme inline` tokens in `globals.css`, light/dark modes |
+| Recharts | 2.15 | Area, Bar, Line charts with responsive containers |
+| Zod | 3.25 | Runtime response & form validation |
+| TypeScript | 5.8 | `strict: true`, `noUncheckedIndexedAccess: true` |
+| Vitest | 3.2 | Unit tests for schemas, formatters, and CSV escaping |
+| Node.js | 22 (slim runtime) | Multi-stage Dockerfile, non-root `nextjs` UID 10001 |
+| PostgreSQL | 17-alpine | Production & Docker Compose default database |
+| Redis | 7-alpine | `RedisCache` backend (DB 1) + Celery broker (DB 0) |
+| Celery Beat | 5.6.3 | Scheduled 30-minute `task_update_data_caches` refresh |
+
 `DEVELOPMENT.md` previously claimed Django 6.0.2 on Python 3.14; that never matched the pinned requirements and has been corrected.

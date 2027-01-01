@@ -1,85 +1,143 @@
-# Kruxova (MSDAT API)
+# Kruxova — Multi-Sectoral Data Analytics Platform (MSDAT)
 
-REST API for **MSDAT**, a multi-sectoral data analytics tool. It stores indicators, locations, data sources and the data values that connect them (the CARD schema), serves them to dashboards as JSON, caches the heavy queries as files, and keeps an audit trail of every authenticated change.
+**Production full-stack public-health and development indicator intelligence platform** built on **Django 5.2 LTS + DRF + PostgreSQL 17 + Redis 7 + Celery/Beat + Next.js 16 + React 19 + Tailwind CSS v4 + Recharts + Docker Compose**.
 
-## Features
+Kruxova unifies **33 CARD v1.2 indicators** across **6 program areas** (`RMNCH`, `Nutrition`, `Immunization`, `Malaria`, `HIV`, `Mortality`), **17 authoritative data sources** (MICS, NDHS, NMIS, NNHS, NHMIS/DHIS2, WHO-GHO, WUENIC, World Bank, and more), and **925 hierarchical jurisdictions** (`National → 6 Zones → 37 States → 109 Senatorial Districts → 772 LGAs`) with Redis caching, scheduled Celery materialization, token-protected ingestion, and zero-credential audit logging.
 
-- CRUD API for groups, locations, location hierarchy levels, value types, factors, data sources and indicators. Reads are public, writes need a token; user accounts (`/api/crud/user/`) are staff-only.
-- Data endpoints: latest update time, data created/updated after a time, data by location level (optionally by period), and a paged "DMI" export with a count.
-- File caches of the large data sets, refreshed by a Celery task (`/api/caches/man/refresh/`, status at `/api/caches/man/status/`).
-- Subdashboard "interests" (email and dashboard subscriptions) and a contact/user model.
-- Audit trail of authenticated `POST`/`PUT`/`PATCH`/`DELETE` requests, recording route, method, a safe subset of headers, form field names and response status (never the token, cookies or field values).
-- Swagger UI at `/` and `/apidoc/swag/`, ReDoc at `/apidoc/redoc/`, schema at `/swagger.json`.
-- Legacy converters in `shared/legacy_converters/` that reshape the old MSDAT master sheet, LGA and estimates data.
+---
 
-## Stack
+## Showcase
 
-Python 3.13, Django 5.2 LTS, Django REST Framework 3.18, Celery 5.6 (Redis broker), drf-yasg, django-filter, django-cors-headers, WhiteNoise, gunicorn; SQLite by default or PostgreSQL via `DATABASE_URL`. Exact versions: [VERSIONS.md](./VERSIONS.md). Longer background and the data model: [DEVELOPMENT.md](./DEVELOPMENT.md).
+### 1. Executive Overview (`/`)
+KPI telemetry across indicators, 925 jurisdictions, data sources, observations, materialized caches, and audited writes — paired with national coverage trajectories, geographic hierarchy distribution, and a policy-target scorecard.
 
-## Quickstart
+![Kruxova Executive Overview](docs/showcase/01-executive-overview.png)
 
-Requires [uv](https://docs.astral.sh/uv/).
+### 2. Indicator & Geographic Explorer (`/explorer`)
+Multi-source longitudinal comparison (`MICS`, `NDHS`, `NHMIS`, etc.), subnational state/zone benchmarking with national target reference lines, paginated CARD observation ledger, and one-click **CSV/JSON export**.
 
-```bash
-git clone <this repo> && cd kruxova
-uv sync --frozen
-export DJANGO_DEBUG=true            # local work only; uses a dev secret key and SQLite
-uv run python manage.py migrate
-uv run bash script_load_data.sh     # reference data: 925 locations, indicators, data sources, ...
-uv run python manage.py createsuperuser
-uv run python manage.py runserver
+![Kruxova Indicator Explorer](docs/showcase/02-indicator-explorer.png)
+
+### 3. Data & Subscriptions Studio (`/studio`)
+In-memory DRF Token authentication (`POST /api/account/token/`), validated CARD observation ingestion (`POST /api/crud/data/`), subdashboard email subscriptions management, and browsable reference taxonomies.
+
+![Kruxova Data Studio](docs/showcase/03-data-studio.png)
+
+### 4. Pipeline, Caches & Celery Monitor (`/caches`)
+Real-time PostgreSQL, Redis, Celery Worker, and Celery Beat (`30m` cycle) telemetry alongside all 4 materialized JSON cache artifacts (`all_data`, `master_sheet`, `estimates_data`, `lga_data`), sizes, allowlisted download endpoints, and task execution history.
+
+![Kruxova Caches and Celery Monitor](docs/showcase/04-caches-and-celery.png)
+
+### 5. Audit Trail & API Reference (`/audit`)
+Credential-free mutation audit ledger enforced by `TrailRequests` middleware (stripping `Authorization`, `Cookie`, and form values) alongside live links to Swagger UI, ReDoc, OpenAPI JSON, and copyable `curl` examples.
+
+![Kruxova Audit Trail and API Reference](docs/showcase/05-audit-and-api.png)
+
+---
+
+## Case Study
+
+- **Problem:** Public-health and development ministries struggle to reconcile fragmented household surveys (MICS, NDHS, NMIS), monthly routine DHIS2 feeds (NHMIS), and international estimates (WHO, WUENIC, World Bank) across hundreds of subnational jurisdictions without sacrificing auditability or read performance.
+- **Solution:** Kruxova preserves the CARD v1.2 relational schema and 925-jurisdiction fixture hierarchy inside a hardened **Django 5.2 LTS / DRF** backend backed by **PostgreSQL 17**, **Redis 7** caching, and **Celery + Beat** workers that materialize 4 downloadable JSON snapshots every 30 minutes (or on demand). A **Next.js 16 + Tailwind v4 + Recharts** analytics console sits behind a same-origin BFF proxy with in-memory token authentication.
+- **Outcome:** One-command Docker Compose deployment, **5,816 seeded multi-year observations** (2018–2025) ready out of the box, **60 passing pytest tests** + **5 Vitest unit tests**, strict TypeScript/Ruff/ESLint CI gates, zero-credential audit logging, and allowlisted cache delivery.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Browser["Browser (Next.js 16 UI)"] -->|"Same-origin /api/*"| Frontend["frontend (Next.js standalone :3002)"]
+  Frontend -->|"BACKEND_URL=http://api:8000"| API["api (Gunicorn + Django 5.2 LTS :8001)"]
+  API --> PG["postgres (PostgreSQL 17)"]
+  API --> Redis["redis (Redis 7 cache & broker)"]
+  API -->|"apply_async"| Redis
+  Worker["worker (Celery prefork)"] -->|"consume"| Redis
+  Worker --> PG
+  Worker --> Media["kruxova_media volume (*.json)"]
+  Beat["beat (Celery Beat 30m)"] -->|"schedule"| Redis
+  API --> Media
 ```
 
-Open http://127.0.0.1:8000/ for the Swagger UI. To call the write endpoints, create a token for a user (`uv run python manage.py drf_create_token <username>`) and send `Authorization: Token <your-token>`.
+---
 
-The cache refresh needs a worker: `./script_start_celery.sh` (and Redis at `CELERY_BROKER_URL`). Without a broker the refresh endpoint answers `503 {"status": "BROKER_UNAVAILABLE"}` instead of failing.
+## Quickstart (Single Command)
 
-## Configuration
+```bash
+docker compose up -d --build
+```
 
-The app reads real environment variables (it does not load `.env` itself); `.env.example` lists every name with demo values.
+Default ports are set to avoid collisions with common local services (`3000`/`3001`/`8000`):
 
-| Variable | Default | Purpose |
+| Service | URL | Notes |
 |---|---|---|
-| `DJANGO_SECRET_KEY` | required unless `DJANGO_DEBUG=true` | startup fails without it in production |
-| `DJANGO_DEBUG` | `false` | debug mode |
-| `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1` | comma-separated hosts |
-| `DJANGO_CSRF_TRUSTED_ORIGINS` | empty | comma-separated origins |
-| `DATABASE_URL` | SQLite file `db.sqlite3` | any dj-database-url URL |
-| `CORS_ALLOWED_ORIGINS` / `CORS_ALLOW_ALL_ORIGINS` | allow all when no origins listed | restrict browser origins |
-| `CELERY_BROKER_URL` | `redis://localhost:6379/0` | Celery broker |
-| `MEMCACHED_LOCATION` | unset (in-process cache) | memcached for Django's cache |
-| `DJANGO_SECURE_SSL_REDIRECT`, `DJANGO_HSTS_SECONDS` | `true`, `3600` | used when `DJANGO_DEBUG=false` |
+| **Web Console** | [http://localhost:3002](http://localhost:3002) | Next.js 16 + Recharts dashboard |
+| **API & Swagger** | [http://localhost:8001/apidoc/swag/](http://localhost:8001/apidoc/swag/) | DRF + drf-yasg interactive docs |
+| **ReDoc** | [http://localhost:8001/apidoc/redoc/](http://localhost:8001/apidoc/redoc/) | Reference API documentation |
+| **OpenAPI JSON** | [http://localhost:8001/swagger.json](http://localhost:8001/swagger.json) | Machine-readable spec |
+| **Health / Ready** | [http://localhost:8001/readyz](http://localhost:8001/readyz) | Verifies PostgreSQL + Redis round-trip |
 
-When `DJANGO_DEBUG=false` the app enables the HTTPS redirect, secure cookies and HSTS, and trusts `X-Forwarded-Proto` from the proxy.
-
-## Testing
+Override ports or credentials anytime via `.env` (see [`.env.example`](.env.example)):
 
 ```bash
+WEB_PORT=4000 API_PORT=9000 docker compose up -d --build
+```
+
+### Seeded Operator Account (for Write Testing)
+
+The `migrate` init container runs `manage.py migrate --noinput && manage.py seed_demo_data` idempotently, loading all 8 reference fixtures (33 indicators, 925 locations, 17 datasources), resetting PostgreSQL sequences, seeding 5,816 deterministic observations (2018–2025), and creating the local demo operator from environment variables (`KRUXOVA_DEMO_USERNAME` / `KRUXOVA_DEMO_PASSWORD`, defaulting in `docker-compose.yml` to `kruxova_analyst` / `KruxovaDemo!2026`). Set `KRUXOVA_DEMO_USERNAME=""` to skip creating it in production.
+
+---
+
+## Key API Endpoints
+
+| Method | Route | Purpose |
+|---|---|---|
+| `GET` | `/healthz`, `/readyz` | Liveness & DB/Redis readiness probes |
+| `GET` | `/api/analytics/overview/` | KPIs, hierarchy distribution, trends, scorecard, recent audit |
+| `GET` | `/api/analytics/explorer/` | Multi-source trend, regional benchmark, paginated observations |
+| `GET` | `/api/analytics/system/` | PostgreSQL, Redis, Celery worker/beat, cache files, task history |
+| `GET` | `/api/analytics/audit/` | Filterable credential-free `event_trail` ledger & method counts |
+| `GET` | `/api/analytics/catalog/` | Indicators, datasources, locations, value types, factors, interests |
+| `POST` | `/api/account/token/` | Exchange username/password for DRF token (no password hash leaked) |
+| `GET` | `/api/caches/man/refresh/` | Dispatch `task_update_data_caches` to Celery worker |
+| `GET` | `/api/caches/file/<name>/` | Download allowlisted cache (`all_data`, `master_sheet`, `estimates_data`, `lga_data`) |
+| `CRUD` | `/api/crud/*` | Full DRF ViewSets (public read, DRF Token required for writes) |
+| `POST/DEL` | `/api/subdashboard/interest/` | Subdashboard email subscription management |
+| `GET` | `/api/dmi/data/all/`, `/count/` | High-volume DMI query endpoints |
+
+---
+
+## Security & Hygiene
+
+- **In-memory client tokens:** Next.js frontend stores DRF tokens strictly in React memory (never `localStorage` or `sessionStorage`).
+- **Zero-credential audit logging:** `TrailRequests` middleware keeps only allowlisted `SAFE_META_KEYS`, strips `Authorization` and `Cookie`, and records form field *names* only.
+- **Path-traversal protection:** Cache download route validates names against `CACHE_NAMES` and verifies `os.path.realpath` containment inside `MEDIA_ROOT`.
+- **Non-root containers:** Both backend (`app`, UID `10001`) and frontend (`nextjs`, UID `10001`) run unprivileged with minimal multi-stage images.
+- **Configurable TLS posture:** `DJANGO_SECURE_SSL_REDIRECT` and `DJANGO_SECURE_COOKIES` default to `true` outside Docker HTTP development.
+- **Security headers:** `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`.
+
+---
+
+## Local Development & Verification
+
+### Backend
+```bash
+uv sync --frozen
+uv run ruff check .
+uv run ruff format --check .
+DJANGO_SECRET_KEY=dev-only uv run python manage.py makemigrations --check --dry-run
 uv run pytest -q
-uv run ruff check . && uv run ruff format --check .
 ```
 
-56 tests cover authentication and permissions, account security (no password data is ever returned, user management is staff-only), CRUD, login, the data routes against the shipped fixtures, the cache refresh (with the broker mocked), the audit trail and the API docs. They use `core.settings_test` (in-memory SQLite, eager Celery, temporary media). To run on PostgreSQL: `TEST_DATABASE_URL=postgres://user:pass@localhost:5432/db uv run pytest -q`. CI runs both: `.github/workflows/ci.yml`.
-
-## Project structure
-
-```
-core/                 settings (one env-driven module), urls, celery, wsgi/asgi, settings_test
-apps/main/            indicators, locations, data, CRUD + custom data routes, fixtures, management command
-apps/dmi/             paged data export and count
-apps/data_caches/     cache status model, refresh task and routes
-apps/event_trail/     audit-trail middleware and model
-apps/user/            users, contacts, login route
-apps/subdashboard/    dashboard interests
-apps/legacy/          adapters for the old MSDAT data structures
-shared/               data caching, legacy converters, logging and DRF helpers
-tests/                pytest suite
+### Frontend
+```bash
+cd frontend
+pnpm install --frozen-lockfile
+pnpm type-check
+pnpm lint
+pnpm test
+pnpm build
 ```
 
-## Deployment
-
-Run `gunicorn core.wsgi:application` behind a reverse proxy, with a Celery worker (`./script_start_celery.sh`). Set the production variables above, then `python manage.py migrate` and `python manage.py collectstatic --noinput`. Django's own check passes with a production-style environment apart from two optional HSTS warnings (include-subdomains, preload).
-
-## License
-
-The original README stated MIT, but the repository has no `LICENSE` file. Add one before publishing.
+See [`VERSIONS.md`](VERSIONS.md) for pinned dependency versions and [`DEVELOPMENT.md`](DEVELOPMENT.md) for backend conventions.

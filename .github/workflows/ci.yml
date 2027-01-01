@@ -13,6 +13,7 @@ jobs:
         env:
           DJANGO_SECRET_KEY: ci-only-key
       - run: uv run pytest -q
+
   postgres:
     runs-on: ubuntu-latest
     services:
@@ -32,3 +33,24 @@ jobs:
       - run: uv run pytest -q
         env:
           TEST_DATABASE_URL: postgres://postgres:ci-only@localhost:5432/msdat
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm type-check
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm build

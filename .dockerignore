@@ -1,0 +1,16 @@
+.git
+.venv
+.env
+.pytest_cache
+.ruff_cache
+__pycache__
+*.py[cod]
+*.sqlite3
+db.sqlite3
+media/*.json
+staticfiles/
+frontend/
+docs/
+tests/
+celerybeat-schedule*
+.DS_Store
