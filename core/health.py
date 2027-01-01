@@ -5,7 +5,7 @@ from django.core.cache import cache
 from django.db import connection
 from django.http import JsonResponse
 
-SERVICE_NAME = "kruxova-api"
+SERVICE_NAME = "kruxova"
 SERVICE_VERSION = "1.0.0"
 
 

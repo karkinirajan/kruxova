@@ -1,7 +1,7 @@
 [project]
-name = "msdat-api"
+name = "kruxova"
 version = "1.0.0"
-description = "MSDAT data API: multi-sectoral indicators (CARD schema) served through DRF with file caches, Celery tasks and an audit trail."
+description = "Kruxova — Multi-Sectoral Data Analytics Tool: full-stack platform with Django 5.2 LTS, DRF, PostgreSQL 17, Redis 7, Celery Beat, and Next.js 16."
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [

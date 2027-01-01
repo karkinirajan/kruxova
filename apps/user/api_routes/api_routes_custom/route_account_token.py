@@ -1,4 +1,4 @@
-"""Issue DRF authentication tokens for API operators without exposing password hashes."""
+"""Issue DRF authentication tokens for Kruxova operators without exposing password hashes."""
 
 from django.contrib.auth import authenticate
 from drf_yasg import openapi
@@ -11,7 +11,7 @@ from rest_framework.parsers import JSONParser
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
-from apps.user.api_routes import serializers as msdatuser_serializers
+from apps.user.api_routes import serializers as user_serializers
 
 request_def = openapi.Schema(
     type=openapi.TYPE_OBJECT,
@@ -24,7 +24,7 @@ request_def = openapi.Schema(
 
 
 @swagger_auto_schema(
-    operation_description="Exchange username and password for a DRF API token",
+    operation_description="Exchange username and password for a DRF token",
     methods=["POST"],
     request_body=request_def,
     responses={200: "Returns token key and sanitized user metadata"},
@@ -56,7 +56,7 @@ def route(request):
         )
 
     token, _ = Token.objects.get_or_create(user=user)
-    serializer_instance = msdatuser_serializers.UserSerializer(user)
+    serializer_instance = user_serializers.UserSerializer(user)
     return Response(
         {
             "token": token.key,

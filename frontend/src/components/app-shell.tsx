@@ -50,9 +50,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Link href="/" className="flex items-center gap-2.5 shrink-0">
             <BrandMark className="h-8 w-8" />
             <div className="flex flex-col leading-none">
-              <span className="text-[15px] font-bold tracking-tight text-ink">Kruxova</span>
-              <span className="text-[10px] font-semibold uppercase tracking-widest text-ink-muted">
-                MSDAT Platform
+              <span className="text-[15px] font-bold tracking-tight text-ink">KRUXOVA</span>
+              <span className="text-[9px] font-semibold uppercase tracking-[0.16em] text-ink-muted">
+                Crossover Analytics
               </span>
             </div>
           </Link>
@@ -152,7 +152,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <footer className="border-t border-border bg-surface/60 py-4">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 text-xs text-ink-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <span>Kruxova — Multi-Sectoral Data Analytics Tool (CARD schema v1.2.0)</span>
+          <span>Kruxova — Multi-Sectoral Data Analytics Tool (CARD Schema v1.2.0)</span>
           <span className="font-mono">
             Django 5.2 LTS · PostgreSQL 17 · Redis 7 · Celery Beat · Next.js 16
           </span>

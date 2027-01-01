@@ -35,12 +35,12 @@ describe("kruxova schemas and helpers", () => {
         indicator_id: 6,
         indicator_short_name: 'ANC, "4 visits"',
         location_id: 1,
-        location_name: "Nigeria",
-        level_name: "Countries",
+        location_name: "Aurelia Federation",
+        level_name: "Federation",
         datasource_id: 1,
-        datasource_name: "MICS",
+        datasource_name: "KHIS",
         value_type_name: "Estimate",
-        period: "2025",
+        period: "2026",
         value: "74.2",
         numeric_value: 74.2,
         updated_at: null,
@@ -53,11 +53,11 @@ describe("kruxova schemas and helpers", () => {
   it("validates OverviewResponseSchema payloads", () => {
     const parsed = OverviewResponseSchema.parse({
       kpis: {
-        indicators: 33,
-        locations: 925,
-        datasources: 20,
-        observations: 4200,
-        value_types: 7,
+        indicators: 24,
+        locations: 175,
+        datasources: 8,
+        observations: 2900,
+        value_types: 6,
         factors: 4,
         interests: 6,
         subscribers: 4,
@@ -66,12 +66,12 @@ describe("kruxova schemas and helpers", () => {
         caches_ready: 4,
         caches_total: 4,
       },
-      location_hierarchy: [{ id: 1, name: "Countries", count: 1 }],
-      program_areas: [{ program_area: "RMNCH", indicator_count: 12, observation_count: 1200 }],
-      trend_series: [{ period: "2025", observations: 520, avg_coverage: 71.2 }],
+      location_hierarchy: [{ id: 1, name: "Federation", count: 1 }],
+      program_areas: [{ program_area: "Maternal & Child", indicator_count: 4, observation_count: 700 }],
+      trend_series: [{ period: "2026", observations: 420, avg_coverage: 78.4 }],
       featured_indicators: [],
       recent_audit: [],
     });
-    expect(parsed.kpis.locations).toBe(925);
+    expect(parsed.kpis.locations).toBe(175);
   });
 });

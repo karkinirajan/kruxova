@@ -321,7 +321,7 @@ export function ExplorerWorkbench() {
               <CardHeader>
                 <CardTitle>Multi-Source Longitudinal Trend</CardTitle>
                 <CardDescription>
-                  Cross-referencing survey, routine DHIS2, and estimate sources by year
+                  Cross-referencing survey, routine KHIS, and modeled estimate sources by year
                 </CardDescription>
               </CardHeader>
               <CardContent className="h-[260px]">

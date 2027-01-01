@@ -96,14 +96,14 @@ export function OverviewDashboard() {
         {
           label: "Jurisdictions",
           value: data.kpis.locations.toLocaleString("en-US"),
-          detail: "National to LGA tree",
+          detail: "Federation to district tree",
           icon: Globe2,
           tone: "text-accent bg-accent-soft",
         },
         {
           label: "Data Sources",
           value: data.kpis.datasources.toLocaleString("en-US"),
-          detail: "Surveys, DHIS2 & WHO",
+          detail: "Surveys, KHIS & registry",
           icon: Database,
           tone: "text-primary bg-primary-soft",
         },
@@ -137,18 +137,19 @@ export function OverviewDashboard() {
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="default">Multi-Sectoral Data Analytics Tool</Badge>
+              <Badge variant="default">Kruxova Crossover Analytics</Badge>
               <Badge variant="neutral" className="font-mono">
-                CARD Schema v1.2.0
+                Multi-Sectoral Data Analytics Tool
               </Badge>
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
               Executive Health &amp; Development Intelligence
             </h1>
             <p className="text-sm text-ink-secondary leading-relaxed">
-              Unified indicator registry across 925 administrative jurisdictions, reconciling household
-              surveys, routine DHIS2 feeds, and international estimates with Redis/Celery caching and
-              tamper-safe request auditing.
+              Unified indicator registry across{" "}
+              {data ? data.kpis.locations.toLocaleString("en-US") : "175"} administrative
+              jurisdictions, reconciling household surveys, routine KHIS feeds, and modeled
+              estimates with Redis/Celery caching and tamper-safe request auditing.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -215,7 +216,7 @@ export function OverviewDashboard() {
             <Card className="lg:col-span-7">
               <CardHeader className="flex-row items-center justify-between space-y-0">
                 <div>
-                  <CardTitle>National Coverage Trajectory (2018–2025)</CardTitle>
+                  <CardTitle>Coverage Trajectory (2019–2026)</CardTitle>
                   <CardDescription>
                     Mean percentage coverage across positive-slope national indicators
                   </CardDescription>

@@ -17,9 +17,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Kruxova — Multi-Sectoral Data Intelligence",
+  title: "Kruxova — Multi-Sectoral Data Analytics Tool",
   description:
-    "Production MSDAT public-health analytics platform serving 925 administrative jurisdictions, CARD v1.2 indicators, Redis/Celery materialized caches, and audited DRF ingestion.",
+    "Kruxova is a production Multi-Sectoral Data Analytics Tool unifying 175 administrative jurisdictions, CARD v1.2 indicators, Redis and Celery materialized caches, and audited ingestion.",
   icons: {
     icon: "/favicon.svg",
   },

@@ -15,7 +15,7 @@ def test_healthz_and_readyz_probes(api):
     health = api.get("/healthz")
     assert health.status_code == 200
     assert health.json()["status"] == "ok"
-    assert health.json()["service"] == "kruxova-api"
+    assert health.json()["service"] == "kruxova"
 
     ready = api.get("/readyz")
     assert ready.status_code == 200
@@ -56,8 +56,8 @@ def test_seed_demo_data_is_idempotent_and_builds_caches(api, monkeypatch):
 
     call_command("seed_demo_data")
     first_obs_count = Data.objects.count()
-    assert Indicator.objects.count() >= 30
-    assert Location.objects.count() == 925
+    assert Indicator.objects.count() == 24
+    assert Location.objects.count() == 175
     assert first_obs_count > 500
     assert DataCacheStatus.objects.filter(status=CHOICES_STATUS_COMPLETED).count() == 4
 
@@ -69,7 +69,7 @@ def test_seed_demo_data_is_idempotent_and_builds_caches(api, monkeypatch):
     overview = api.get("/api/analytics/overview/")
     assert overview.status_code == 200
     ov = overview.json()
-    assert ov["kpis"]["locations"] == 925
+    assert ov["kpis"]["locations"] == 175
     assert ov["kpis"]["observations"] == first_obs_count
     assert ov["kpis"]["caches_ready"] == 4
     assert len(ov["featured_indicators"]) >= 5
@@ -99,8 +99,8 @@ def test_seed_demo_data_is_idempotent_and_builds_caches(api, monkeypatch):
     catalog = api.get("/api/analytics/catalog/")
     assert catalog.status_code == 200
     cat = catalog.json()
-    assert len(cat["indicators"]) >= 30
-    assert len(cat["datasources"]) >= 10
+    assert len(cat["indicators"]) == 24
+    assert len(cat["datasources"]) == 8
     assert len(cat["interests"]) >= 4
 
 

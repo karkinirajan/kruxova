@@ -15,7 +15,7 @@ billiard==4.3.1
 celery==5.6.3
     # via
     #   django-celery-results
-    #   msdat-api
+    #   kruxova
 click==8.5.0
     # via
     #   celery
@@ -29,7 +29,7 @@ click-plugins==1.1.1.2
 click-repl==0.4.1
     # via celery
 dj-database-url==3.1.2
-    # via msdat-api
+    # via kruxova
 django==5.2.18
     # via
     #   dj-database-url
@@ -38,21 +38,21 @@ django==5.2.18
     #   django-filter
     #   djangorestframework
     #   drf-yasg
-    #   msdat-api
+    #   kruxova
 django-celery-results==2.6.0
-    # via msdat-api
+    # via kruxova
 django-cors-headers==4.9.0
-    # via msdat-api
+    # via kruxova
 django-filter==26.2
-    # via msdat-api
+    # via kruxova
 djangorestframework==3.18.3
     # via
     #   drf-yasg
-    #   msdat-api
+    #   kruxova
 drf-yasg==1.21.18
-    # via msdat-api
+    # via kruxova
 gunicorn==26.2.0
-    # via msdat-api
+    # via kruxova
 importlib-resources==7.1.0
     # via swagger-spec-validator
 inflection==0.5.1
@@ -70,11 +70,11 @@ packaging==26.3
 prompt-toolkit==3.0.53
     # via click-repl
 psycopg==3.3.6
-    # via msdat-api
+    # via kruxova
 psycopg-binary==3.3.6 ; implementation_name != 'pypy'
     # via psycopg
 pymemcache==4.0.0
-    # via msdat-api
+    # via kruxova
 python-dateutil==3.0.0
     # via celery
 pytz==2026.6
@@ -94,7 +94,7 @@ rpds-py==2026.9.1
     #   jsonschema
     #   referencing
 setuptools==84.2.1
-    # via msdat-api
+    # via kruxova
 six==1.17.0
     # via python-dateutil
 sqlparse==0.6.0
@@ -124,4 +124,4 @@ vine==5.1.0
 wcwidth==0.9.4
     # via prompt-toolkit
 whitenoise==6.12.0
-    # via msdat-api
+    # via kruxova

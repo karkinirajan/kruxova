@@ -301,7 +301,7 @@ redis = [
 ]
 
 [[package]]
-name = "msdat-api"
+name = "kruxova"
 version = "1.0.0"
 source = { virtual = "." }
 dependencies = [

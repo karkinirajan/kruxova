@@ -12,7 +12,7 @@ os.environ.pop("MEMCACHED_LOCATION", None)
 from core.settings.base import *  # noqa: E402,F401,F403
 
 ALLOWED_HOSTS = ["testserver", "localhost"]
-MEDIA_ROOT = tempfile.mkdtemp(prefix="msdat-media-")
+MEDIA_ROOT = tempfile.mkdtemp(prefix="kruxova-media-")
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},

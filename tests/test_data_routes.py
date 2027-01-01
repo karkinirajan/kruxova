@@ -4,17 +4,16 @@ from urllib.parse import quote
 from apps.main import models as m
 
 
-def test_the_shipped_fixtures_load(reference_data):
-    # they used to name their models "apps.main.X", which Django cannot resolve
-    assert m.Location.objects.count() == 925
+def test_reference_data_seeds_cleanly(reference_data):
+    assert m.Location.objects.count() == 175
     assert m.LocationHierarchyLevel.objects.count() == 5
-    assert m.Datasource.objects.count() == 17
-    assert m.Indicator.objects.count() == 33
+    assert m.Datasource.objects.count() == 8
+    assert m.Indicator.objects.count() == 24
 
 
 def test_reference_data_is_served(api, reference_data):
-    assert len(api.get("/api/crud/location/").json()) == 925
-    assert len(api.get("/api/crud/datasources/").json()) == 17
+    assert len(api.get("/api/crud/location/").json()) == 175
+    assert len(api.get("/api/crud/datasources/").json()) == 8
 
 
 def test_count_and_latest(api, data_rows):
@@ -33,9 +32,9 @@ def test_data_by_location_level_and_period(api, data_rows):
     level = data_rows[0].location.level_id
     everything = api.get(f"/api/data/location_level/{level}")
     assert everything.status_code == 200
-    only_2019 = api.get(f"/api/data/location_level/{level}?period=2019")
-    assert only_2019.status_code == 200
-    assert len(only_2019.json()) <= len(everything.json())
+    only_2020 = api.get(f"/api/data/location_level/{level}?period=2020")
+    assert only_2020.status_code == 200
+    assert len(only_2020.json()) <= len(everything.json())
 
 
 def test_data_after_a_datetime(api, data_rows):
